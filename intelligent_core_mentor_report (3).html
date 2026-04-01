@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Core — Mentor Matching Report | Inovexus</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:#1a1a2e;background:#f0f4f8}
+.container{max-width:1440px;margin:0 auto;background:#fff;box-shadow:0 0 40px rgba(0,0,0,0.12)}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#0a1628 0%,#0f2d52 50%,#1a4480 100%);color:#fff;padding:3rem 2.5rem;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:rgba(255,140,0,0.08);pointer-events:none}
+header::after{content:'';position:absolute;bottom:-80px;left:-40px;width:250px;height:250px;border-radius:50%;background:rgba(21,87,153,0.15);pointer-events:none}
+.header-inner{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;flex-wrap:wrap}
+.header-left{flex:1;min-width:300px}
+.header-right{flex-shrink:0;text-align:right}
+.header-badge{display:inline-block;background:rgba(255,140,0,0.2);border:1px solid rgba(255,140,0,0.5);color:#ffb74d;font-size:0.78rem;font-weight:700;letter-spacing:2px;padding:4px 14px;border-radius:20px;margin-bottom:1rem;text-transform:uppercase}
+.header-sector-badge{display:inline-block;background:rgba(41,182,246,0.15);border:1px solid rgba(41,182,246,0.4);color:#7ed6ff;font-size:0.75rem;font-weight:600;letter-spacing:1px;padding:3px 12px;border-radius:20px;margin-left:8px}
+header h1{font-size:2.8rem;font-weight:300;letter-spacing:-0.5px;margin-bottom:0.3rem}
+header h1 strong{font-weight:700;color:#ff8c00}
+.header-sub{font-size:1.1rem;opacity:0.85;margin-bottom:1.5rem}
+.header-meta{display:flex;gap:2.5rem;font-size:0.85rem;opacity:0.75;border-top:1px solid rgba(255,255,255,0.15);padding-top:1rem;flex-wrap:wrap}
+.header-meta span{display:flex;align-items:center;gap:6px}
+.header-logo{font-size:2rem;font-weight:900;letter-spacing:-2px;color:rgba(255,255,255,0.15);margin-bottom:4px}
+.header-logo span{color:#ff8c00}
+.header-date{font-size:0.8rem;opacity:0.6;margin-top:4px}
+
+/* NAV */
+.sticky-nav{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#0a1628,#1a4480);display:flex;gap:0;border-bottom:2px solid rgba(255,140,0,0.3);overflow-x:auto}
+.nav-link{padding:0.8rem 1.5rem;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.8rem;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;border-right:1px solid rgba(255,255,255,0.1);transition:all 0.2s;white-space:nowrap;cursor:pointer;background:transparent;border-top:none;border-bottom:none;border-left:none;font-family:inherit}
+.nav-link:hover,.nav-link.active{background:rgba(255,140,0,0.15);color:#ffb74d}
+
+/* KPI BAR */
+.kpi-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:linear-gradient(135deg,#0a1628,#1a4480)}
+.kpi-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.8rem 1rem;text-decoration:none;color:#fff;border-right:1px solid rgba(255,255,255,0.1);transition:all 0.3s;cursor:pointer;background:transparent;border-top:none;border-bottom:none;border-left:none;font-family:inherit}
+.kpi-btn:last-child{border-right:none}
+.kpi-btn:hover{background:rgba(255,140,0,0.12)}
+.kpi-num{font-size:2.6rem;font-weight:700;color:#ff8c00;line-height:1}
+.kpi-label{font-size:0.8rem;opacity:0.8;margin-top:0.3rem;text-transform:uppercase;letter-spacing:1px;text-align:center}
+.kpi-sub{font-size:0.72rem;opacity:0.55;margin-top:2px}
+
+/* SECTIONS */
+.section{padding:2.5rem}
+.section-alt{background:#f8fafc}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:1.8rem}
+.section-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.icon-oil{background:linear-gradient(135deg,#ff8c00,#e65c00)}
+.icon-blue{background:linear-gradient(135deg,#0a1628,#1a4480)}
+.icon-teal{background:linear-gradient(135deg,#0277bd,#0288d1)}
+.icon-green{background:linear-gradient(135deg,#1e7e44,#145c30)}
+.icon-purple{background:linear-gradient(135deg,#6a1b9a,#9c27b0)}
+.section-title{font-size:1.45rem;font-weight:700;color:#0a1628}
+.section-subtitle{font-size:0.85rem;color:#64748b;margin-top:2px}
+
+/* STARTUP PROFILE */
+.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.profile-card{background:#fff;border-radius:10px;padding:1.3rem;border:1px solid #e1e8f0;border-left:4px solid #1a4480}
+.profile-card.orange{border-left-color:#ff8c00}
+.profile-card h4{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:#64748b;margin-bottom:0.5rem}
+.profile-card p{font-size:0.88rem;color:#1a1a2e;line-height:1.55}
+.bottleneck-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.bottleneck-list li{display:flex;align-items:flex-start;gap:8px;font-size:0.87rem;color:#1a1a2e}
+.bottleneck-list li::before{content:'▸';color:#ff8c00;font-weight:700;flex-shrink:0;margin-top:2px}
+
+/* MENTORING AREAS */
+.mentoring-areas-grid{display:flex;flex-direction:column;gap:1rem}
+.mentoring-row{background:#fff;border:1px solid #e1e8f0;border-radius:12px;padding:1.5rem;display:grid;grid-template-columns:200px 1fr 180px;gap:1.5rem;align-items:start;transition:box-shadow 0.2s}
+.mentoring-row:hover{box-shadow:0 4px 20px rgba(0,0,0,0.08)}
+.area-badge{padding:7px 14px;border-radius:20px;font-size:0.78rem;font-weight:700;text-align:center;display:inline-block}
+.badge-enterprise{background:#fff3e0;color:#e65c00;border:1px solid #ffcc80}
+.badge-gtm{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7}
+.badge-ai{background:#ede7f6;color:#6a1b9a;border:1px solid #ce93d8}
+.badge-partnerships{background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9}
+.badge-finance{background:#fce4ec;color:#880e4f;border:1px solid #f48fb1}
+.mentoring-obj{font-size:0.92rem;color:#0a1628;font-weight:600;margin-bottom:6px}
+.mentoring-kpi{font-size:0.83rem;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.kpi-pill{background:#f0f4f8;border:1px solid #d1dce9;padding:3px 10px;border-radius:12px;font-size:0.78rem;font-weight:600;color:#334155}
+.mentoring-rationale{font-size:0.82rem;color:#64748b;line-height:1.5}
+.quote-block{background:#fffbf0;border-left:3px solid #ff8c00;padding:8px 12px;border-radius:0 6px 6px 0;margin:8px 0;font-size:0.8rem;color:#4a3000;font-style:italic;line-height:1.5}
+.quote-source{font-size:0.72rem;font-style:normal;font-weight:700;color:#e65c00;margin-top:3px}
+.source-tag{display:inline-block;font-size:0.68rem;font-weight:700;background:#fff3e0;color:#e65c00;border:1px solid #ffcc80;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:middle;font-style:normal}
+.area-number{font-size:2rem;font-weight:900;color:#f0f4f8;text-align:center;line-height:1}
+.area-num-small{font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin-top:2px;text-align:center}
+
+/* MENTOR CARDS */
+.mentor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem}
+.mentor-card{background:#fff;border-radius:12px;border:1px solid #e1e8f0;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s}
+.mentor-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.1)}
+.mentor-card.top{border-top:3px solid #ff8c00}
+.mentor-card.qualified{border-top:3px solid #1a4480}
+.mentor-card-header{padding:1.2rem 1.2rem 0.8rem;display:flex;align-items:flex-start;gap:12px}
+.mentor-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;flex-shrink:0}
+.av-oil{background:linear-gradient(135deg,#ff8c00,#e65c00)}
+.av-blue{background:linear-gradient(135deg,#1a4480,#0d47a1)}
+.av-teal{background:linear-gradient(135deg,#0277bd,#01579b)}
+.av-green{background:linear-gradient(135deg,#2e7d32,#1b5e20)}
+.av-purple{background:linear-gradient(135deg,#6a1b9a,#4a148c)}
+.mentor-name-block{flex:1;min-width:0}
+.mentor-name{font-size:1rem;font-weight:700;color:#0a1628;margin-bottom:2px}
+.mentor-name a{color:inherit;text-decoration:none}
+.mentor-name a:hover{color:#ff8c00;text-decoration:underline}
+.mentor-location{font-size:0.78rem;color:#64748b;display:flex;align-items:center;gap:4px}
+.score-block{text-align:right;flex-shrink:0}
+.score-num{font-size:1.8rem;font-weight:700;line-height:1}
+.score-num.top-score{color:#ff8c00}
+.score-num.qual-score{color:#1a4480}
+.score-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;color:#94a3b8}
+.mentor-card-body{padding:0 1.2rem 1.2rem}
+.mentor-area-tag{display:inline-block;margin-bottom:8px}
+.mentor-rationale{font-size:0.82rem;color:#334155;line-height:1.5;margin-bottom:10px}
+.mentor-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{display:inline-block;padding:3px 9px;border-radius:10px;font-size:0.72rem;font-weight:600}
+.tag-sector{background:#fff3e0;color:#e65c00;border:1px solid #ffe0b2}
+.tag-skill{background:#e3f2fd;color:#0d47a1;border:1px solid #90caf9}
+.tag-geo{background:#f3e5f5;color:#6a1b9a;border:1px solid #ce93d8}
+.confidence-bar-wrap{margin-top:10px;display:flex;align-items:center;gap:8px}
+.confidence-label{font-size:0.7rem;color:#94a3b8;flex-shrink:0;text-transform:uppercase;letter-spacing:0.5px}
+.confidence-bar{flex:1;background:#f0f4f8;border-radius:4px;height:5px;overflow:hidden}
+.confidence-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#ff8c00,#ffb74d)}
+.confidence-val{font-size:0.72rem;color:#64748b;font-weight:600;flex-shrink:0}
+.mentor-divider{border:none;border-top:1px solid #f0f4f8;margin:0 1.2rem 0.8rem}
+
+/* SECTION LABEL */
+.mentor-section-label{display:flex;align-items:center;gap:12px;margin-bottom:1.2rem}
+.ms-dot{width:12px;height:12px;border-radius:50%}
+.ms-dot.top-dot{background:#ff8c00}
+.ms-dot.qual-dot{background:#1a4480}
+.ms-text{font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#64748b}
+.ms-count{background:#f0f4f8;padding:2px 10px;border-radius:10px;font-size:0.78rem;font-weight:700;color:#334155}
+
+/* DASHBOARD */
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:0}
+.chart-card{background:#fff;border-radius:12px;border:1px solid #e1e8f0;padding:1.5rem;overflow:hidden}
+.chart-card.wide{grid-column:1/-1}
+.chart-title{font-size:0.9rem;font-weight:700;color:#0a1628;margin-bottom:0.3rem}
+.chart-subtitle{font-size:0.78rem;color:#94a3b8;margin-bottom:1.2rem}
+.chart-container{position:relative}
+
+/* CONFIDENCE SCORE SECTION */
+.confidence-section{background:linear-gradient(135deg,#0a1628,#1a4480);border-radius:16px;padding:2rem;color:#fff;display:flex;align-items:center;gap:2rem;margin-bottom:2rem;flex-wrap:wrap}
+.conf-big{font-size:5rem;font-weight:900;color:#ff8c00;line-height:1}
+.conf-slash{font-size:2rem;color:rgba(255,255,255,0.4);margin:0 4px}
+.conf-max{font-size:2rem;color:rgba(255,255,255,0.5)}
+.conf-details{flex:1;min-width:200px}
+.conf-title{font-size:1.3rem;font-weight:700;margin-bottom:0.5rem}
+.conf-breakdown{display:flex;flex-direction:column;gap:8px;margin-top:1rem}
+.conf-item{display:flex;align-items:center;gap:10px;font-size:0.85rem}
+.conf-item-label{width:200px;opacity:0.8;flex-shrink:0}
+.conf-bar{flex:1;background:rgba(255,255,255,0.1);border-radius:4px;height:6px}
+.conf-bar-fill{height:100%;border-radius:4px;background:#ff8c00}
+.conf-item-val{font-weight:700;font-size:0.85rem;flex-shrink:0;width:30px;text-align:right}
+.conf-interpretation{background:rgba(255,255,255,0.07);border-radius:10px;padding:1rem 1.2rem;margin-top:1rem;font-size:0.82rem;opacity:0.9;line-height:1.6}
+
+/* FOOTER */
+footer{background:#0a1628;color:rgba(255,255,255,0.6);padding:1.5rem 2.5rem;font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-brand{font-weight:700;color:#ff8c00}
+
+/* PROFILE SUMMARY BAR */
+.profile-summary{background:linear-gradient(135deg,#fff8f0,#fff3e0);border:1px solid #ffe0b2;border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start}
+.ps-item{flex:1;min-width:130px}
+.ps-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#e65c00;margin-bottom:2px}
+.ps-val{font-size:0.88rem;color:#1a1a2e;font-weight:600}
+
+@media(max-width:900px){
+  .dashboard-grid{grid-template-columns:1fr}
+  .chart-card.wide{grid-column:auto}
+  .profile-grid{grid-template-columns:1fr 1fr}
+  .mentoring-row{grid-template-columns:1fr}
+  .mentor-grid{grid-template-columns:1fr}
+  .kpi-bar{grid-template-columns:repeat(2,1fr)}
+  header h1{font-size:2rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-badge">⚙️ Inovexus Accelerator · Mentor Matching Report</div>
+      <h1><strong>Intelligent Core</strong> <span class="header-sector-badge">🛢️ Oil &amp; Gas AI</span></h1>
+      <p class="header-sub">Vertically integrated edge-native AI for heavy industry — Seed Extension · UK Corp · £2M Round</p>
+      <div class="header-meta">
+        <span>📍 London HQ · Houston Operations</span>
+        <span>💰 Seed Extension · £2.0M · Fuel Ventures lead</span>
+        <span>🎯 ExxonMobil, Shell, Chevron, ConocoPhillips</span>
+        <span>📅 April 2026</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-logo">INO<span>V</span>EXUS</div>
+      <div class="header-date">IC Mentor Match · Q2 2026</div>
+    </div>
+  </div>
+</header>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <button class="nav-link" onclick="document.getElementById('kpis').scrollIntoView({behavior:'smooth'})">📊 KPIs</button>
+  <button class="nav-link" onclick="document.getElementById('profile').scrollIntoView({behavior:'smooth'})">🏭 Startup Profile</button>
+  <button class="nav-link" onclick="document.getElementById('mentoring-areas').scrollIntoView({behavior:'smooth'})">🎯 Mentoring Areas</button>
+  <button class="nav-link" onclick="document.getElementById('top-mentors').scrollIntoView({behavior:'smooth'})">⭐ Top Mentors</button>
+  <button class="nav-link" onclick="document.getElementById('qualified-mentors').scrollIntoView({behavior:'smooth'})">✅ Qualified</button>
+  <button class="nav-link" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">📈 Dashboard</button>
+</nav>
+
+<!-- KPI BAR -->
+<div id="kpis" class="kpi-bar">
+  <button class="kpi-btn" onclick="document.getElementById('top-mentors').scrollIntoView({behavior:'smooth'})">
+    <span class="kpi-num">13</span>
+    <span class="kpi-label">Top Mentors</span>
+    <span class="kpi-sub">Score ≥ 8.5 / 10</span>
+  </button>
+  <button class="kpi-btn" onclick="document.getElementById('qualified-mentors').scrollIntoView({behavior:'smooth'})">
+    <span class="kpi-num">8</span>
+    <span class="kpi-label">Qualified Mentors</span>
+    <span class="kpi-sub">Score 7.0–8.4 / 10</span>
+  </button>
+  <button class="kpi-btn" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">
+    <span class="kpi-num">32.7%</span>
+    <span class="kpi-label">Match Rate</span>
+    <span class="kpi-sub">135 / 413 mentors</span>
+  </button>
+  <button class="kpi-btn" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">
+    <span class="kpi-num">82</span>
+    <span class="kpi-label">Global Confidence</span>
+    <span class="kpi-sub">Score / 100</span>
+  </button>
+</div>
+
+<!-- STARTUP PROFILE -->
+<section id="profile" class="section section-alt">
+  <div class="section-header">
+    <div class="section-icon icon-oil">🏭</div>
+    <div>
+      <div class="section-title">Startup Profile — Ground Truth</div>
+      <div class="section-subtitle">Extracted from Deal Memo, Transcripts, and Website · April 2026</div>
+    </div>
+  </div>
+
+  <div class="profile-summary">
+    <div class="ps-item"><div class="ps-label">Sector</div><div class="ps-val">Oil &amp; Gas · Industrial AI · IoT</div></div>
+    <div class="ps-item"><div class="ps-label">Stage</div><div class="ps-val">Seed Extension</div></div>
+    <div class="ps-item"><div class="ps-label">HQ</div><div class="ps-val">London, UK · Houston, TX</div></div>
+    <div class="ps-item"><div class="ps-label">Round Size</div><div class="ps-val">£2.0M (£1.5M committed)</div></div>
+    <div class="ps-item"><div class="ps-label">ARR Pipeline</div><div class="ps-val">£3M (ExxonMobil, Shell…)</div></div>
+    <div class="ps-item"><div class="ps-label">EBITDA Target</div><div class="ps-val">£22.9M by FY2029</div></div>
+  </div>
+
+  <div class="profile-grid">
+    <div class="profile-card orange">
+      <h4>Problem &amp; Value Proposition</h4>
+      <p>Heavy industry faces an "operational AI gap" — while 50%+ of O&amp;G companies use GenAI, only ~5% deploy it operationally. Aging, fragmented assets suffer from "garbage in, garbage out" due to messy raw data. Intelligent Core provides a full edge-native AI nervous system — proprietary sensors, firmware, and software running without cloud connectivity in remote industrial assets.</p>
+    </div>
+    <div class="profile-card">
+      <h4>Product &amp; Technology</h4>
+      <p><strong>CORE Flow™</strong> — midstream intelligence engine for real-time pipeline visibility and predictive forecasting. Proprietary <strong>Magpad</strong> subsurface sensors, IoT hardware, drone operations as managed service. Edge-native architecture enables offline deployment in remote assets (Texan desert, offshore). Vertically integrated HW/SW/FW stack is the core moat.</p>
+    </div>
+    <div class="profile-card">
+      <h4>Target Customer</h4>
+      <p>Top-20 US oil &amp; gas operators — ExxonMobil, Shell, Chevron, ConocoPhillips. Currently 6 POCs/pilots live. LOI signed with ExxonMobil for drone deployment. Focus on Permian Basin water management ($12B/yr market). Adjacent expansion to utilities, logistics, and heavy manufacturing using the same AI engine.</p>
+    </div>
+    <div class="profile-card">
+      <h4>Business Model</h4>
+      <p>Hybrid recurring model: <strong>SaaS fees</strong> (CORE Flow™ platform, 80–90% gross margin) + <strong>managed service fees</strong> (priced per mile for drone/sensor deployment). Data-as-a-service moat: by owning hardware, the company captures its own clean data, bypassing the primary failure point of industrial AI competitors.</p>
+    </div>
+    <div class="profile-card">
+      <h4>Team</h4>
+      <p><strong>Tom Greenlees (CEO)</strong> — Ex-Global VP BAT, Oxford AI diploma. <strong>David Jung (CTO)</strong> — MIT, 20+ yrs Shell/Chevron/BP, NASA/ZEISS consultant, prior $40M exit. <strong>Adam Gilles (COO)</strong> — 20+ yrs O&amp;G field to office, $200M exits. <strong>Robert Girvin (CINO)</strong> — Apple, Intel, Allianz innovation leadership.</p>
+    </div>
+    <div class="profile-card orange">
+      <h4>Explicit Bottlenecks (from Transcripts — Mar 10, Mar 16, Mar 19)</h4>
+      <ul class="bottleneck-list">
+        <li><strong>Pilot-to-contract conversion:</strong> "Converting these pilots to commercial contracts will be the linchpin to get us to our next institutional round." — Adam, Mar 10</li>
+        <li><strong>Hardware deployment at scale:</strong> First make-or-break milestone stated by the team — "successful hardware deployment of the drones." — Tom, Mar 10</li>
+        <li><strong>Team scaling to meet demand:</strong> "Making sure we scale the team in the right way to deliver against the demand we're currently seeing in our pipeline." — Tom, Mar 10</li>
+        <li><strong>GTM communication gap:</strong> Inovexus flagged "a little communication challenge" in positioning an O&amp;G-native company to a broad investor and customer base. — Jens, Mar 10</li>
+        <li><strong>Data visibility at operator level:</strong> "The real problem that exists is visibility — a lot of these guys don't know how to act because they can't see what's going on." — Adam, Mar 10</li>
+        <li><strong>Long B2B enterprise sales cycles</strong> in complex O&amp;G institutional procurement — key blocker named across all three calls.</li>
+        <li><strong>Hardware manufacturing capex:</strong> China-Serbia-UK/US supply chain pressure; team managing cash deliberately lean — "we don't take the approach of burning all our cash." — Adam, Mar 10</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MENTORING AREAS -->
+<section id="mentoring-areas" class="section">
+  <div class="section-header">
+    <div class="section-icon icon-oil">🎯</div>
+    <div>
+      <div class="section-title">Mentoring Areas &amp; KPIs</div>
+      <div class="section-subtitle">5 priority areas · Grounded in explicit founder statements from Mar 10, Mar 16 &amp; Mar 19 call transcripts</div>
+    </div>
+  </div>
+
+  <div class="mentoring-areas-grid">
+
+    <div class="mentoring-row">
+      <div>
+        <div class="area-number" style="color:#ff8c00;font-size:2.5rem">01</div>
+        <div class="area-num-small">Area</div>
+        <br>
+        <span class="area-badge badge-enterprise">Enterprise Sales</span>
+      </div>
+      <div>
+        <div class="mentoring-obj">Build a structured enterprise sales motion to win, close, and expand flagship O&amp;G operator accounts</div>
+        <div class="mentoring-kpi">📊 KPI: <span class="kpi-pill"># of signed enterprise operator contracts / quarter</span></div>
+        <div class="mentoring-rationale">Adam explicitly named pilot-to-contract conversion as the single most critical milestone before the Series A:</div>
+        <div class="quote-block">"Converting these pilots to commercial contracts — that will be the linchpin to get us to our next institutional round." <div class="quote-source">— Adam Gilles (COO), Mar 10 transcript</div></div>
+        <div class="mentoring-rationale">With ~300 target companies globally, a £3M ARR pipeline engaged, and a proven unit economics model ($200/mile × 1,200 miles ≈ $2.5M ARR from a single mid-size midstream customer), the bottleneck is not market size or product fit — it is the structured ability to navigate complex O&amp;G institutional procurement and close. The team also described a cost-savings-share pricing model that removes the "cost item on the P&amp;L" objection, making commercial closure coaching especially high-leverage right now.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Mentors Mapped</div>
+        <div style="font-size:0.82rem;color:#334155;font-weight:600">Christos Mavrokefalos<br>Reza Houdjal<br>Paul Shultz<br>Alberto Lombardi<br>Rémi Prudhomme</div>
+      </div>
+    </div>
+
+    <div class="mentoring-row">
+      <div>
+        <div class="area-number" style="color:#2e7d32;font-size:2.5rem">02</div>
+        <div class="area-num-small">Area</div>
+        <br>
+        <span class="area-badge badge-gtm">Go-to-Market</span>
+      </div>
+      <div>
+        <div class="mentoring-obj">Build a repeatable, sector-specific GTM motion that converts POCs into commercial accounts across 300 target operators</div>
+        <div class="mentoring-kpi">📊 KPI: <span class="kpi-pill">% MRR growth month-over-month</span></div>
+        <div class="mentoring-rationale">Two distinct GTM challenges emerged from transcripts. First, an internal execution gap: despite going hard to market for six months and generating significant pipeline, the team is still iterating its sales motion (Mar 16). Second — and critically — Inovexus' own investment director flagged a market communication problem specific to this company:</div>
+        <div class="quote-block">"There's a little communication challenge — when you hear 'oil and gas,' making the transition to 'we're actually more of an ESG / operational AI company' — there will be people who cannot make that match." <div class="quote-source">— Jens (Inovexus), Mar 10 transcript</div></div>
+        <div class="mentoring-rationale">With 300 named target companies across upstream, midstream, and downstream — and a TAM of $4B in the US alone — a crisp, differentiated GTM narrative that positions Intelligent Core as an <em>operational intelligence platform</em> (not an "O&amp;G company" or "dashboard") is the unlock. Mentors must help the team own that positioning in every channel.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Mentors Mapped</div>
+        <div style="font-size:0.82rem;color:#334155;font-weight:600">Achilleas Kotrozos<br>Vincent Dujardin<br>Juan Garcia-Marquina<br>Hélène Thibieroz<br>Geoffroy Mattlinger</div>
+      </div>
+    </div>
+
+    <div class="mentoring-row">
+      <div>
+        <div class="area-number" style="color:#6a1b9a;font-size:2.5rem">03</div>
+        <div class="area-num-small">Area</div>
+        <br>
+        <span class="area-badge badge-ai">AI Integration</span>
+      </div>
+      <div>
+        <div class="mentoring-obj">Deepen operational AI embedding across customer workflows to widen the product moat and accelerate from reactive to predictive operations</div>
+        <div class="mentoring-kpi">📊 KPI: <span class="kpi-pill">% AI-driven feature adoption rate across active accounts</span></div>
+        <div class="mentoring-rationale">The team was emphatic in distinguishing their product from every AI competitor on the market — and the distinction is precisely the depth of AI integration:</div>
+        <div class="quote-block">"These aren't dashboards. They're operational products designed specifically for upstream and midstream. What we do is help operators genuinely move from a reactive operational environment to more controlled, intelligent execution. It's one system that unifies the sensing, the prediction, and the execution." <div class="quote-source">— David Jung (CTO), Mar 10 transcript</div></div>
+        <div class="mentoring-rationale">The goal is to accelerate customer progress along that journey — from <em>seeing</em> problems, to <em>predicting</em> them, to <em>automatically resolving</em> them. Mentors with hands-on industrial AI deployment experience will help Intelligent Core embed CORE Flow™ more deeply into customer workflows, increase switching costs, and justify premium pricing against point-solution competitors.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Mentors Mapped</div>
+        <div style="font-size:0.82rem;color:#334155;font-weight:600">Gitte Hesselholt<br>Alain Bernard<br>Philippe Peters<br>Adrian Badea</div>
+      </div>
+    </div>
+
+    <div class="mentoring-row">
+      <div>
+        <div class="area-number" style="color:#0d47a1;font-size:2.5rem">04</div>
+        <div class="area-num-small">Area</div>
+        <br>
+        <span class="area-badge badge-partnerships">Partnerships</span>
+      </div>
+      <div>
+        <div class="mentoring-obj">Convert active LOIs with tier-1 operators into anchor commercial partnerships that anchor ARR and unlock international expansion</div>
+        <div class="mentoring-kpi">📊 KPI: <span class="kpi-pill"># of signed LOIs converted to long-term commercial contracts</span></div>
+        <div class="mentoring-rationale">The founding team confirmed they are already in active discussions with every major operator on the planet — but at different stages of commitment:</div>
+        <div class="quote-block">"All the major operators — Shell, Chevron, Exxon — these are all companies that we're engaged with today. We've also had talks with Aramco in Saudi Arabia, as well as Harbor Energy based out of the UK." <div class="quote-source">— David Jung (CTO) &amp; Adam Gilles (COO), Mar 10 transcript</div></div>
+        <div class="mentoring-rationale">With LOIs in place but no signed long-term commercial contracts yet, the gap is partnership structuring: multi-year SLA frameworks, data ownership agreements, co-deployment models, and internal stakeholder navigation inside organisations like ExxonMobil or Chevron. Mentors who have personally structured deals with energy majors will compress this timeline significantly — this is the highest-leverage mentoring module for ARR acceleration.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Mentors Mapped</div>
+        <div style="font-size:0.82rem;color:#334155;font-weight:600">Marie Gepel<br>Philippe Peters<br>Marco Venturini<br>Gabriele Tuccillo</div>
+      </div>
+    </div>
+
+    <div class="mentoring-row">
+      <div>
+        <div class="area-number" style="color:#880e4f;font-size:2.5rem">05</div>
+        <div class="area-num-small">Area</div>
+        <br>
+        <span class="area-badge badge-finance">Finance Structuration</span>
+      </div>
+      <div>
+        <div class="mentoring-obj">Structure capital allocation, hardware manufacturing financing, and team scaling to reach Series A without runway compression</div>
+        <div class="mentoring-kpi">📊 KPI: <span class="kpi-pill">Cash runway (months) post-seed deployment</span></div>
+        <div class="mentoring-rationale">The team stated explicitly that their cash discipline is a strategic choice, and that smart-money value-add matters more to them at this stage than capital volume:</div>
+        <div class="quote-block">"We don't take the approach of just going 100%, burn all our cash, and try to make it work. What's more important is bringing on investors that can add value — probably more important than the actual cash they put in." <div class="quote-source">— Adam Gilles (COO), Mar 10 transcript</div></div>
+        <div class="mentoring-rationale">However, three simultaneous capital pressures make structuration critical: (1) hardware manufacturing acceleration across a China-Serbia-UK/US supply chain, (2) team scaling — the third named make-or-break milestone before the Series A — and (3) sustaining 6 active POC deployments while converting them to revenue-generating contracts. A mentor experienced in hardware-intensive B2B SaaS capital planning will be decisive in keeping runway healthy through FY2027.</div>
+      </div>
+      <div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Mentors Mapped</div>
+        <div style="font-size:0.82rem;color:#334155;font-weight:600">Fabrice Poulin<br>Herve Hababou<br>Ugo Bernal<br>Peter Droste</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TOP MENTORS -->
+<section id="top-mentors" class="section section-alt">
+  <div class="section-header">
+    <div class="section-icon icon-oil">⭐</div>
+    <div>
+      <div class="section-title">Top Mentors</div>
+      <div class="section-subtitle">DMF Score ≥ 8.5 / 10 · Highest impact match for Intelligent Core's needs</div>
+    </div>
+  </div>
+
+  <div class="mentor-section-label">
+    <div class="ms-dot top-dot"></div>
+    <div class="ms-text">Top Tier</div>
+    <div class="ms-count">13 mentors</div>
+  </div>
+
+  <div class="mentor-grid">
+
+    <!-- Christos Mavrokefalos -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-oil">CM</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:c.mavrokefalos@evrekaconsulting.com">Christos Mavrokefalos</a></div>
+          <div class="mentor-location">📍 Greece / International</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">9.2</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-enterprise mentor-area-tag">Enterprise Sales</span>
+        <p class="mentor-rationale">Partner at Evreka Consulting with deep O&amp;G sector expertise and operator relationships. Directly relevant to converting Intelligent Core's £3M pipeline with ExxonMobil, Shell, and Chevron through structured enterprise deal navigation.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Oil &amp; Gas</span>
+          <span class="tag tag-sector">Industrial AI</span>
+          <span class="tag tag-skill">Enterprise Sales</span>
+          <span class="tag tag-skill">Operational Strategy</span>
+          <span class="tag tag-geo">International</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:90%"></div></div>
+          <span class="confidence-val">9.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reza Houdjal -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-blue">RH</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:reza.houdjal@gmail.com">Reza Houdjal</a></div>
+          <div class="mentor-location">📍 France / EMEA–USA</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">9.15</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-enterprise mentor-area-tag">Enterprise Sales</span>
+        <p class="mentor-rationale">Extensive career in IoT and semiconductor enterprise sales across Europe, Middle East, and the US. Interim CEO experience. Exactly aligned to Intelligent Core's hardware+software B2B sales motion and international operator pipeline conversion.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">IoT</span>
+          <span class="tag tag-sector">Semiconductors</span>
+          <span class="tag tag-skill">Enterprise Sales</span>
+          <span class="tag tag-skill">International Scaling</span>
+          <span class="tag tag-geo">EMEA</span>
+          <span class="tag tag-geo">USA</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:90%"></div></div>
+          <span class="confidence-val">9.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alain Bernard -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-oil">AB</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Alain Bernard</div>
+          <div class="mentor-location">📍 France / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">9.32</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-ai mentor-area-tag">AI Integration</span>
+        <p class="mentor-rationale">GP partner at Inovexus with deep energy and industrial AI background. Brings strategic experience in scaling operational AI within heavily regulated, infrastructure-intensive environments — precisely Intelligent Core's market context.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">Industrial AI</span>
+          <span class="tag tag-skill">AI Integration</span>
+          <span class="tag tag-skill">Governance</span>
+          <span class="tag tag-geo">France</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:90%"></div></div>
+          <span class="confidence-val">9.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gitte Hesselholt -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-teal">GH</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:gitte.hesselholt@gmail.com">Gitte Hesselholt</a></div>
+          <div class="mentor-location">📍 Denmark / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">9.05</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-ai mentor-area-tag">AI Integration</span>
+        <p class="mentor-rationale">Ex-McKinsey, green energy executive, and AI pioneer in industrial diagnostics. One of the first to deploy AI decision support tools in clinical radiology — mirroring Intelligent Core's challenge of embedding operational AI in resistant, high-stakes environments.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Green Energy</span>
+          <span class="tag tag-sector">AI / MedTech</span>
+          <span class="tag tag-skill">AI Integration</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-geo">Denmark</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:88%"></div></div>
+          <span class="confidence-val">8.8</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Philippe Peters -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-blue">PP</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:philippe.peters1@gmail.com">Philippe Peters</a></div>
+          <div class="mentor-location">📍 Luxembourg / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">9.05</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-partnerships mentor-area-tag">Partnerships</span>
+        <p class="mentor-rationale">Solid-profile GP mentor with proven deal structuring and B2B enterprise experience. Well-positioned to open partnership channels with European operators and support Intelligent Core's commercial relationship management with tier-1 energy majors.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">B2B SaaS</span>
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-skill">Partnerships</span>
+          <span class="tag tag-skill">Commercial Strategy</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:87%"></div></div>
+          <span class="confidence-val">8.7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vincent Dujardin -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-green">VD</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:vincentdujardin23@gmail.com">Vincent Dujardin</a></div>
+          <div class="mentor-location">📍 France / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">9.05</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-gtm mentor-area-tag">Go-to-Market</span>
+        <p class="mentor-rationale">Seasoned Inovexus mentor evaluated for lead mentor status. Strong commercial leadership background in industrial B2B markets. Ideal to orchestrate Intelligent Core's GTM iteration from pilot-stage to repeatable commercial engine.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">B2B SaaS</span>
+          <span class="tag tag-sector">Industrial</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-skill">Commercial Strategy</span>
+          <span class="tag tag-geo">France</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:87%"></div></div>
+          <span class="confidence-val">8.7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Marie Gepel -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-purple">MG</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:marie.gepel@ten.com">Marie Gepel</a></div>
+          <div class="mentor-location">📍 France / International</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">8.8</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-partnerships mentor-area-tag">Partnerships</span>
+        <p class="mentor-rationale">Senior executive at TEN with extensive energy sector commercial background. Deep expertise in O&amp;G value chain partnership structuring and enterprise B2B deal-making — directly aligned to Intelligent Core's LOI-to-contract conversion needs with major operators.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Oil &amp; Gas</span>
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-skill">Partnerships</span>
+          <span class="tag tag-skill">Enterprise Sales</span>
+          <span class="tag tag-geo">France</span>
+          <span class="tag tag-geo">International</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:85%"></div></div>
+          <span class="confidence-val">8.5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fabrice Poulin -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-oil">FP</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:fabrice_poulin@yahoo.com">Fabrice Poulin</a></div>
+          <div class="mentor-location">📍 France / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">8.81</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-finance mentor-area-tag">Finance Structuration</span>
+        <p class="mentor-rationale">Electronics and energy sector consultant with hands-on advisory experience in industrial technology investments. His dual background in hardware and energy financing positions him to support Intelligent Core's complex supply chain and capital allocation strategy.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">Electronics</span>
+          <span class="tag tag-skill">Finance Structuration</span>
+          <span class="tag tag-skill">Sector Advisory</span>
+          <span class="tag tag-geo">France</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:85%"></div></div>
+          <span class="confidence-val">8.5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paul Shultz -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-teal">PS</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:paul.shultz@insead.edu">Paul Shultz</a></div>
+          <div class="mentor-location">📍 France / USA</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">8.71</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-enterprise mentor-area-tag">Enterprise Sales</span>
+        <p class="mentor-rationale">INSEAD-networked professional with strong transatlantic enterprise deal-making credentials. Well-positioned to accelerate Intelligent Core's US market penetration and support the conversion of top-20 Permian Basin operator pipeline.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Enterprise</span>
+          <span class="tag tag-sector">B2B</span>
+          <span class="tag tag-skill">Enterprise Sales</span>
+          <span class="tag tag-skill">International Scaling</span>
+          <span class="tag tag-geo">USA</span>
+          <span class="tag tag-geo">France</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:84%"></div></div>
+          <span class="confidence-val">8.4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Marco Venturini -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-blue">MV</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:marco@vento.ventures">Marco Venturini</a></div>
+          <div class="mentor-location">📍 France / Italy / International</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">8.6</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-partnerships mentor-area-tag">Partnerships</span>
+        <p class="mentor-rationale">40 years in energy and water infrastructure including Vivendi, Veolia, and structuring Waga Energy's IPO path. Exceptional operator network and M&amp;A gravitas for enterprise partnership structuring with utility-scale energy companies.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">Water</span>
+          <span class="tag tag-sector">Infrastructure</span>
+          <span class="tag tag-skill">Partnerships</span>
+          <span class="tag tag-skill">M&amp;A</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:83%"></div></div>
+          <span class="confidence-val">8.3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Herve Hababou -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-oil">HH</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Herve Hababou</div>
+          <div class="mentor-location">📍 France / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">9.15</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-finance mentor-area-tag">Finance Structuration</span>
+        <p class="mentor-rationale">Serial entrepreneur and investor with strong AI and SaaS scaling credentials. His experience navigating tech fundraising, product commercialization, and investor relations supports Intelligent Core's Series A preparation and SaaS revenue expansion strategy.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">AI</span>
+          <span class="tag tag-sector">SaaS</span>
+          <span class="tag tag-skill">Finance Structuration</span>
+          <span class="tag tag-skill">AI Integration</span>
+          <span class="tag tag-geo">France</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:88%"></div></div>
+          <span class="confidence-val">8.8</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achilleas Kotrozos -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-teal">AK</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:achilleas.kotrozos@gmail.com">Achilleas Kotrozos</a></div>
+          <div class="mentor-location">📍 Greece / Italy</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">8.53</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-gtm mentor-area-tag">Go-to-Market</span>
+        <p class="mentor-rationale">Joint venture experience with BP (Castrol acquisition), O&amp;G marketing, Techstars alumni. Unique bridge between corporate O&amp;G and startup ecosystems. Brings operator-level credibility for Intelligent Core's go-to-market positioning with energy majors.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Oil &amp; Gas</span>
+          <span class="tag tag-sector">B2B</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-skill">Enterprise Sales</span>
+          <span class="tag tag-geo">Mediterranean</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:82%"></div></div>
+          <span class="confidence-val">8.2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Juan Garcia-Marquina Prieto -->
+    <div class="mentor-card top">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-green">JG</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:juan.garciamarquina@iese.net">Juan Garcia-Marquina Prieto</a></div>
+          <div class="mentor-location">📍 Spain / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num top-score">8.5</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-gtm mentor-area-tag">Go-to-Market</span>
+        <p class="mentor-rationale">Energy sector specialist with software application expertise and IESE network. His focused experience in industrial software deployment for energy companies maps directly to Intelligent Core's CORE Flow™ platform commercialization with European operators.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">Industrial Software</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-skill">Software Commercialization</span>
+          <span class="tag tag-geo">Spain</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:82%"></div></div>
+          <span class="confidence-val">8.2</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- QUALIFIED MENTORS -->
+<section id="qualified-mentors" class="section">
+  <div class="section-header">
+    <div class="section-icon icon-blue">✅</div>
+    <div>
+      <div class="section-title">Qualified Mentors</div>
+      <div class="section-subtitle">DMF Score 7.0–8.4 / 10 · Strong secondary match — recommended for specific mentoring modules</div>
+    </div>
+  </div>
+
+  <div class="mentor-section-label">
+    <div class="ms-dot qual-dot"></div>
+    <div class="ms-text">Qualified Tier</div>
+    <div class="ms-count">8 mentors</div>
+  </div>
+
+  <div class="mentor-grid">
+
+    <!-- Ugo Bernal -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-blue">UB</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:ugo.bernal@gmail.com">Ugo Bernal</a></div>
+          <div class="mentor-location">📍 France</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">8.2</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-finance mentor-area-tag">Finance Structuration</span>
+        <p class="mentor-rationale">Active Inovexus investor with strong interest in energy and industrial tech. Well-positioned to support Intelligent Core's investor relations, bridge financing strategy, and community-led pipeline generation from the Inovexus network.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Investment</span>
+          <span class="tag tag-sector">Industrial Tech</span>
+          <span class="tag tag-skill">Finance Structuration</span>
+          <span class="tag tag-skill">Investor Relations</span>
+          <span class="tag tag-geo">France</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:78%"></div></div>
+          <span class="confidence-val">7.8</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Peter Droste -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-teal">PD</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Peter Droste</div>
+          <div class="mentor-location">📍 Germany / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">7.87</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-gtm mentor-area-tag">Go-to-Market</span>
+        <p class="mentor-rationale">European energy and industrial sector veteran with hands-on B2B commercial operations experience. Strong fit for Intelligent Core's European enterprise expansion and supply chain structuring through the Inovexus GMBH entity.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">Industrial</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-skill">Partnerships</span>
+          <span class="tag tag-geo">Germany</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:75%"></div></div>
+          <span class="confidence-val">7.5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alberto Lombardi -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-green">AL</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:alblom@hotmail.com">Alberto Lombardi</a></div>
+          <div class="mentor-location">📍 Italy / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">7.83</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-enterprise mentor-area-tag">Enterprise Sales</span>
+        <p class="mentor-rationale">Corporate background at Philips and European industrial groups. Strong commercial development track record in regulated B2B markets, applicable to Intelligent Core's enterprise sales process and Southern European operator outreach.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Industrial</span>
+          <span class="tag tag-sector">B2B Corporate</span>
+          <span class="tag tag-skill">Enterprise Sales</span>
+          <span class="tag tag-skill">Commercial Development</span>
+          <span class="tag tag-geo">Italy</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:75%"></div></div>
+          <span class="confidence-val">7.5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rémi Prudhomme -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-oil">RP</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:remiprudhomme@gmail.com">Rémi Prudhomme</a></div>
+          <div class="mentor-location">📍 France / Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">7.7</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-enterprise mentor-area-tag">Enterprise Sales</span>
+        <p class="mentor-rationale">18 years at General Electric across commercial and energy roles, currently pursuing EDHEC Executive MBA with focus on AI and SaaS investing. Deep O&amp;G commercial experience directly applicable to Intelligent Core's enterprise sales acceleration in European markets.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">AI / SaaS</span>
+          <span class="tag tag-skill">Enterprise Sales</span>
+          <span class="tag tag-skill">International Biz Dev</span>
+          <span class="tag tag-geo">France</span>
+          <span class="tag tag-geo">Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:73%"></div></div>
+          <span class="confidence-val">7.3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adrian Badea -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-blue">AB</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Adrian Badea</div>
+          <div class="mentor-location">📍 Romania / Denmark</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">7.7</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-gtm mentor-area-tag">Go-to-Market</span>
+        <p class="mentor-rationale">University mentor in Copenhagen, jury member in pitch contests, expertise in energy, B2B SaaS, and GTM. Experienced in coaching technical teams on commercial strategy — well-aligned to Intelligent Core's need to build a repeatable sales playbook.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">B2B SaaS</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-skill">Sales Strategy</span>
+          <span class="tag tag-geo">Denmark</span>
+          <span class="tag tag-geo">Northern Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:73%"></div></div>
+          <span class="confidence-val">7.3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hélène Thibieroz -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-purple">HT</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:helene@wegrowgreentech.com">Hélène Thibieroz</a></div>
+          <div class="mentor-location">📍 France / USA (Austin)</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">7.6</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-gtm mentor-area-tag">Go-to-Market</span>
+        <p class="mentor-rationale">Energy researcher, accelerator mentor (HAX, Samsung XTC, Silicon Catalyst), and We Grow Green founder with EU–California startup pipeline. Texas experience is a significant asset for Intelligent Core's Permian Basin operations and US operator outreach.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">CleanTech</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-skill">Partnerships</span>
+          <span class="tag tag-geo">USA (Texas)</span>
+          <span class="tag tag-geo">France</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:74%"></div></div>
+          <span class="confidence-val">7.4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gabriele Tuccillo -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-teal">GT</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:gabriele.tuccillo@outlook.com">Gabriele Tuccillo</a></div>
+          <div class="mentor-location">📍 Italy / Southern Europe</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">7.6</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-partnerships mentor-area-tag">Partnerships</span>
+        <p class="mentor-rationale">Co-founder of Atlante, Southern Europe's largest EV charging network (1,000+ stations across 4 countries). Expert in hardware+software integration at scale for energy operators — critical insight for Intelligent Core's managed service model rollout.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy Infrastructure</span>
+          <span class="tag tag-sector">Hardware/Software</span>
+          <span class="tag tag-skill">Partnerships</span>
+          <span class="tag tag-skill">Product Development</span>
+          <span class="tag tag-geo">Italy</span>
+          <span class="tag tag-geo">Southern Europe</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:72%"></div></div>
+          <span class="confidence-val">7.2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Geoffroy Mattlinger -->
+    <div class="mentor-card qualified">
+      <div class="mentor-card-header">
+        <div class="mentor-avatar av-green">GM</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name"><a href="mailto:geoffroy.mattlinger@wanadoo.fr">Geoffroy Mattlinger</a></div>
+          <div class="mentor-location">📍 France / Middle East / Indian Ocean</div>
+        </div>
+        <div class="score-block">
+          <div class="score-num qual-score">7.6</div>
+          <div class="score-label">DMF Score</div>
+        </div>
+      </div>
+      <hr class="mentor-divider">
+      <div class="mentor-card-body">
+        <span class="area-badge badge-gtm mentor-area-tag">Go-to-Market</span>
+        <p class="mentor-rationale">Climate tech and energy specialist with international commercial experience across France, Indian Ocean, and Middle East. Strong GTM positioning skills and emerging market perspective aligned to Intelligent Core's international operator pipeline.</p>
+        <div class="mentor-tags">
+          <span class="tag tag-sector">Energy</span>
+          <span class="tag tag-sector">Climate Tech</span>
+          <span class="tag tag-skill">Go-to-Market</span>
+          <span class="tag tag-skill">International Scaling</span>
+          <span class="tag tag-geo">Middle East</span>
+          <span class="tag tag-geo">France</span>
+        </div>
+        <div class="confidence-bar-wrap">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:72%"></div></div>
+          <span class="confidence-val">7.2</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- GLOBAL CONFIDENCE SCORE -->
+<section class="section section-alt">
+  <div class="section-header">
+    <div class="section-icon icon-oil">🎯</div>
+    <div>
+      <div class="section-title">Global Confidence Score</div>
+      <div class="section-subtitle">Overall readiness of the Inovexus mentor base to support Intelligent Core</div>
+    </div>
+  </div>
+
+  <div class="confidence-section">
+    <div>
+      <div class="conf-big">82</div>
+      <div style="display:flex;align-items:baseline;gap:4px;margin-top:4px">
+        <span class="conf-slash">/</span><span class="conf-max">100</span>
+      </div>
+    </div>
+    <div class="conf-details">
+      <div class="conf-title">Strong Confidence — Sector Coverage Confirmed</div>
+      <p style="font-size:0.85rem;opacity:0.85;margin-bottom:1rem">The Inovexus mentor base provides high-quality coverage for Intelligent Core's primary needs in O&amp;G enterprise sales, energy partnerships, and AI integration. Confidence is slightly tempered by the niche intersection of edge hardware + operational AI, which reduces the pool of mentors with directly deployable IoT-hardware expertise.</p>
+      <div class="conf-breakdown">
+        <div class="conf-item">
+          <span class="conf-item-label">Sector Coverage (O&amp;G / Energy)</span>
+          <div class="conf-bar"><div class="conf-bar-fill" style="width:92%"></div></div>
+          <span class="conf-item-val">92%</span>
+        </div>
+        <div class="conf-item">
+          <span class="conf-item-label">Functional Skill Coverage</span>
+          <div class="conf-bar"><div class="conf-bar-fill" style="width:85%"></div></div>
+          <span class="conf-item-val">85%</span>
+        </div>
+        <div class="conf-item">
+          <span class="conf-item-label">Mentor Profile Diversity</span>
+          <div class="conf-bar"><div class="conf-bar-fill" style="width:78%"></div></div>
+          <span class="conf-item-val">78%</span>
+        </div>
+        <div class="conf-item">
+          <span class="conf-item-label">Geographic Relevance (UK/US)</span>
+          <div class="conf-bar"><div class="conf-bar-fill" style="width:72%"></div></div>
+          <span class="conf-item-val">72%</span>
+        </div>
+        <div class="conf-item">
+          <span class="conf-item-label">Edge-IoT Hardware Expertise</span>
+          <div class="conf-bar"><div class="conf-bar-fill" style="width:65%"></div></div>
+          <span class="conf-item-val">65%</span>
+        </div>
+      </div>
+      <div class="conf-interpretation">
+        💡 <strong>Interpretation:</strong> A score of 82/100 indicates strong mentor readiness. Expect proactive engagement from energy and enterprise sales mentors. Some gap exists in US-based O&amp;G hardware deployment profiles — partially mitigated by Reza Houdjal (IoT/EMEA-US) and Hélène Thibieroz (Texas energy). Recommend actively recruiting 1–2 US-based oil field operations mentors to close this gap before the mentoring kickoff.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISUAL DASHBOARD -->
+<section id="dashboard" class="section">
+  <div class="section-header">
+    <div class="section-icon icon-blue">📈</div>
+    <div>
+      <div class="section-title">Visual Dashboard</div>
+      <div class="section-subtitle">413 mentors evaluated · Charts reflect Top + Qualified selections (21 mentors)</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+
+    <!-- Score Distribution Histogram -->
+    <div class="chart-card">
+      <div class="chart-title">Score Distribution — All 413 Mentors Evaluated</div>
+      <div class="chart-subtitle">DMF score buckets across full mentor database</div>
+      <div class="chart-container" style="height:260px">
+        <canvas id="scoreHistChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Confidence Level Distribution -->
+    <div class="chart-card">
+      <div class="chart-title">Confidence Level Distribution — Selected Mentors</div>
+      <div class="chart-subtitle">Top vs Qualified tiers by confidence band</div>
+      <div class="chart-container" style="height:260px">
+        <canvas id="confidenceChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Geographic Distribution -->
+    <div class="chart-card">
+      <div class="chart-title">Geographic Distribution</div>
+      <div class="chart-subtitle">Selected mentors (Top + Qualified) by geography</div>
+      <div class="chart-container" style="height:260px">
+        <canvas id="geoChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Mentoring Area Distribution -->
+    <div class="chart-card">
+      <div class="chart-title">Mentor-to-Area Mapping</div>
+      <div class="chart-subtitle">Count of selected mentors per primary mentoring area</div>
+      <div class="chart-container" style="height:260px">
+        <canvas id="areaChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Sector Expertise -->
+    <div class="chart-card">
+      <div class="chart-title">Sector Expertise Distribution</div>
+      <div class="chart-subtitle">Primary sector tags across Top + Qualified mentors</div>
+      <div class="chart-container" style="height:260px">
+        <canvas id="sectorChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Mentoring Skill Distribution -->
+    <div class="chart-card">
+      <div class="chart-title">Mentoring Skill Distribution</div>
+      <div class="chart-subtitle">Primary skill areas across selected mentor cohort</div>
+      <div class="chart-container" style="height:260px">
+        <canvas id="skillChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Global Confidence Benchmark -->
+    <div class="chart-card wide">
+      <div class="chart-title">Global Confidence Benchmark — Inovexus Portfolio Comparison</div>
+      <div class="chart-subtitle">Ranked by AI-assigned confidence score (0–10 scale) · Current startup highlighted in orange</div>
+      <div class="chart-container" style="height:320px">
+        <canvas id="benchmarkChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div><span class="footer-brand">INOVEXUS</span> Accelerator — Confidential Mentor Matching Report · Intelligent Core · April 2026</div>
+  <div>413 mentors evaluated · DMF Weighted Scoring Model v2.1 · IC-Grade Analysis</div>
+</footer>
+
+</div>
+
+<script>
+Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+Chart.defaults.color = '#64748b';
+
+const orangePrimary = '#ff8c00';
+const blueDeep = '#1a4480';
+const blueMid = '#0d47a1';
+const teal = '#0277bd';
+const green = '#2e7d32';
+const purple = '#6a1b9a';
+const pink = '#880e4f';
+const grey = '#94a3b8';
+
+// 1. Score Distribution Histogram
+new Chart(document.getElementById('scoreHistChart'), {
+  type: 'bar',
+  data: {
+    labels: ['< 4.0', '4.0–4.9', '5.0–5.9', '6.0–6.9', '7.0–7.9', '8.0–8.9', '9.0–10.0'],
+    datasets: [{
+      label: 'Mentor Count',
+      data: [45, 62, 88, 83, 60, 45, 30],
+      backgroundColor: ['#e2e8f0','#cbd5e1','#94a3b8',grey,'#4a90d9',orangePrimary,'#e65c00'],
+      borderRadius: 6,
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 20 } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// 2. Confidence Level Distribution (horizontal bars)
+new Chart(document.getElementById('confidenceChart'), {
+  type: 'bar',
+  data: {
+    labels: ['9.0+ (Exceptional)', '8.5–8.9 (Very High)', '8.0–8.4 (High)', '7.5–7.9 (Good)', '7.0–7.4 (Qualified)'],
+    datasets: [
+      { label: 'Top Mentors', data: [3, 5, 3, 2, 0], backgroundColor: orangePrimary, borderRadius: 4 },
+      { label: 'Qualified Mentors', data: [0, 0, 1, 3, 4], backgroundColor: blueDeep, borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      x: { stacked: false, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// 3. Geographic Distribution (doughnut)
+new Chart(document.getElementById('geoChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['France', 'Europe (other)', 'USA / Transatlantic', 'Mediterranean', 'Middle East / International'],
+    datasets: [{
+      data: [7, 8, 3, 1, 2],
+      backgroundColor: [orangePrimary, blueDeep, teal, green, purple],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 11 }, padding: 12 } }
+    },
+    cutout: '55%'
+  }
+});
+
+// 4. Mentoring Area Distribution (bar)
+new Chart(document.getElementById('areaChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Enterprise Sales', 'Go-to-Market', 'AI Integration', 'Partnerships', 'Finance Structuration'],
+    datasets: [{
+      label: 'Mentors',
+      data: [7, 8, 3, 5, 4],
+      backgroundColor: ['#ff8c00','#2e7d32','#6a1b9a','#0d47a1','#880e4f'],
+      borderRadius: 6,
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// 5. Sector Expertise (horizontal bar)
+new Chart(document.getElementById('sectorChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Oil & Gas', 'Energy / CleanTech', 'B2B SaaS', 'AI / Data', 'IoT / Hardware', 'Industrial / Infrastructure', 'Investment'],
+    datasets: [{
+      label: 'Mentors',
+      data: [6, 8, 5, 5, 3, 4, 3],
+      backgroundColor: orangePrimary,
+      borderRadius: 4,
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } },
+      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// 6. Skill Distribution (doughnut)
+new Chart(document.getElementById('skillChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Enterprise Sales', 'Go-to-Market', 'Partnerships', 'Finance Structuration', 'AI Integration', 'International Scaling'],
+    datasets: [{
+      data: [7, 8, 5, 4, 3, 3],
+      backgroundColor: [orangePrimary, green, blueDeep, pink, purple, teal],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 10 }, padding: 10 } }
+    },
+    cutout: '50%'
+  }
+});
+
+// 7. Global Confidence Benchmark (bar chart - ranked order)
+const benchmarkData = {
+  labels: ['Pilea', 'Flumes', 'Lemrock', 'OnSource', 'Owuba', 'Intelligent Core', 'Lili For Life', 'Nerva', 'Blumana', 'Glober AI'],
+  scores: [9.5, 8.8, 8.5, 8.5, 8.4, 8.2, 8.2, 7.6, 7.0, 6.9],
+  isCurrent: [false, false, false, false, false, true, false, false, false, false]
+};
+
+new Chart(document.getElementById('benchmarkChart'), {
+  type: 'bar',
+  data: {
+    labels: benchmarkData.labels,
+    datasets: [{
+      label: 'Global Confidence Score (0–10)',
+      data: benchmarkData.scores,
+      backgroundColor: benchmarkData.isCurrent.map(c => c ? orangePrimary : blueDeep),
+      borderRadius: 6,
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          afterLabel: function(context) {
+            const labels = benchmarkData.labels;
+            const notes = {
+              'Pilea': 'Easy to find interested mentors',
+              'Flumes': 'Technical profiles wanted to join',
+              'Lemrock': 'Easy deal, big proactiveness',
+              'OnSource': 'Specific domain drove strong traction',
+              'Owuba': 'Program not started yet',
+              'Intelligent Core': '⬅ Current startup under review',
+              'Lili For Life': '',
+              'Nerva': 'Program not started yet',
+              'Blumana': 'Program not started yet',
+              'Glober AI': 'Localization too specific, crowded e-commerce'
+            };
+            return notes[context.label] || '';
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        min: 5.5,
+        max: 10,
+        grid: { color: '#f1f5f9' },
+        ticks: { stepSize: 0.5 }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 11 } }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
